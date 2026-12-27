@@ -498,9 +498,12 @@
       { id: '7-wonders-duel', title: '7 Wonders Duel', minPlayers: 2, maxPlayers: 2, playTime: 30, category: '2P / Drafting', status: 'none' },
     ];
 
-    // App State
+   // App State
     let state = {
       games: [],
+      sessions: []
+    };
+
     // Load or initialize localStorage (safely merges new starter games without erasing user sessions)
     function loadState() {
       try {
