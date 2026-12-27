@@ -498,7 +498,10 @@
       { id: '7-wonders-duel', title: '7 Wonders Duel', minPlayers: 2, maxPlayers: 2, playTime: 30, category: '2P / Drafting', status: 'none' },
     ];
 
-   // App State
+   // App Constants & State
+    const STORAGE_KEY = 'bodeu_journal_v1';
+    let activeTab = 'home';
+    let shelfFilter = 'all';
     let state = {
       games: [],
       sessions: []
@@ -1302,17 +1305,17 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    document.getElementById('center-log-btn').addEventListener('click', openActionSheet);
-    document.getElementById('header-quick-log').addEventListener('click', openActionSheet);
+    document.getElementById('center-log-btn')?.addEventListener('click', openActionSheet);
+    document.getElementById('header-quick-log')?.addEventListener('click', openActionSheet);
 
-    document.getElementById('confirm-action-btn').addEventListener('click', () => {
+    document.getElementById('confirm-action-btn')?.addEventListener('click', () => {
       if (typeof pendingConfirmCallback === 'function') {
         pendingConfirmCallback();
       }
       closeConfirmModal();
     });
 
-    document.getElementById('log-form').addEventListener('submit', (e) => {
+    document.getElementById('log-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const gameId = document.getElementById('log-game-select').value;
       const game = getGameById(gameId);
