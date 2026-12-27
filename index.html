@@ -222,7 +222,7 @@
     <!-- ==================== ACTION SHEET (Center "+" Button) ==================== -->
     <div id="action-sheet" class="fixed inset-0 z-50 hidden">
       <div class="absolute inset-0 bg-charcoal/60 backdrop-blur-[2px]" onclick="closeActionSheet()"></div>
-      <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-card rounded-t-3xl border-t border-borderwarm p-5 pb-8 animate-slide-up safe-bottom">
+      <div class="absolute bottom-0 inset-x-0 mx-auto w-full max-w-[480px] bg-card rounded-t-3xl border-t border-borderwarm p-5 pb-8 animate-slide-up safe-bottom">
         <div class="w-10 h-1 bg-borderwarm rounded-full mx-auto mb-4"></div>
         <h3 class="text-sm font-bold uppercase tracking-wider text-muted mb-3">Quick Action</h3>
         <div class="space-y-2.5">
@@ -1381,7 +1381,7 @@
 
     // Boot App
     loadState();
-    switchTab('home');
+    setTab('home');
   </script>
 </body>
 </html>
