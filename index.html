@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Bodeu — Personal Board Game Journal</title>
+
+  <!-- PWA / iPhone Home Screen Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bodeu" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#17181A" />
+
+  <!-- Tailwind CSS & Inter Font -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            charcoal: '#17181A',
+            'charcoal-raised': '#222428',
+            cream: '#F3EFE6',
+            card: '#FAF8F4',
+            surface2: '#EAE4D8',
+            borderwarm: '#DBD3C4',
+            muted: '#55575C',
+            meeple: '#F4EFE4',
+            coral: '#B53426',
+            'coral-logo': '#DF4F3E',
+            cobalt: '#2553B8',
+            ochre: '#D17E21',
+            'ochre-deep': '#80480C',
+            crimson: '#9B2335',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: #17181A;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #17181A;
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    /* Desktop framing so it feels like a native phone app */
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: #F3EFE6;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Safe area spacing for notched iPhones */
+    .safe-top {
+      padding-top: max(14px, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    /* Hide scrollbar cleanly on horizontal chip rails */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Keyboard-friendly scroll margin on form inputs */
+    input, textarea, select {
+      scroll-margin-top: 90px;
+      scroll-margin-bottom: 160px;
+    }
+
+    /* Subtle animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    .animate-slide-up {
+      animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Tabular numbers for crisp stats */
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== HEADER ==================== -->
+    <header class="bg-charcoal text-meeple safe-top px-4 pb-3.5 sticky top-0 z-30 border-b border-charcoal-raised flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Geometric Mosaic "B" Brand Mark (text-free, padded, zero-copyright) -->
+        <svg width="38" height="38" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Bodeu Logo" class="shrink-0">
+          <rect width="64" height="64" rx="14" fill="#17181A" stroke="#2D3036" stroke-width="1.5"/>
+          <g transform="translate(15, 11)">
+            <!-- Vertical Spine -->
+            <rect x="0" y="0" width="11" height="14" rx="2" fill="#DF4F3E"/>
+            <rect x="0" y="16" width="11" height="10" rx="2" fill="#F4EFE4"/>
+            <rect x="0" y="28" width="11" height="14" rx="2" fill="#2553B8"/>
+            <!-- Top Loop -->
+            <rect x="13" y="0" width="12" height="8" rx="2" fill="#F4EFE4"/>
+            <rect x="26" y="0" width="10" height="20" rx="5" fill="#D17E21"/>
+            <rect x="13" y="10" width="11" height="10" rx="2" fill="#2553B8"/>
+            <!-- Mid Divider -->
+            <rect x="13" y="22" width="14" height="6" rx="2" fill="#DF4F3E"/>
+            <!-- Bottom Loop -->
+            <rect x="29" y="22" width="9" height="20" rx="4.5" fill="#F4EFE4"/>
+            <rect x="13" y="30" width="14" height="12" rx="2" fill="#D17E21"/>
+            <!-- Small Meeple Dot Accent -->
+            <circle cx="19" cy="15" r="2.2" fill="#F4EFE4"/>
+          </g>
+        </svg>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight leading-none text-meeple">Bodeu</h1>
+          <p id="header-subtitle" class="text-[11px] text-meeple/65 font-medium mt-0.5 tracking-wide uppercase">Tabletop Journal</p>
+        </div>
+      </div>
+
+      <button
+        id="header-quick-log"
+        type="button"
+        class="bg-coral hover:opacity-95 active:scale-95 transition text-meeple text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 min-h-[40px]"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+        </svg>
+        <span>Log</span>
+      </button>
+    </header>
+
+    <!-- ==================== MAIN SCROLLABLE CONTENT ==================== -->
+    <main id="main-content" class="flex-1 overflow-y-auto px-4 pt-4 pb-28">
+      <!-- Views are rendered dynamically into #main-content -->
+    </main>
+
+    <!-- ==================== BOTTOM TAB BAR ==================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-card/95 backdrop-blur-md border-t border-borderwarm safe-bottom z-30">
+      <div class="grid grid-cols-5 items-center h-[64px] px-1">
+        <!-- Home -->
+        <button data-tab="home" class="nav-tab flex flex-col items-center justify-center min-h-[48px] min-w-[48px] gap-0.5 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.125 1.125 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
+          </svg>
+          <span class="text-[11px] font-semibold">Home</span>
+        </button>
+
+        <!-- Shelf -->
+        <button data-tab="shelf" class="nav-tab flex flex-col items-center justify-center min-h-[48px] min-w-[48px] gap-0.5 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3"/>
+          </svg>
+          <span class="text-[11px] font-semibold">Shelf</span>
+        </button>
+
+        <!-- Center "+" Action Button -->
+        <div class="flex items-center justify-center">
+          <button
+            id="center-log-btn"
+            type="button"
+            aria-label="Log a play or open game night log"
+            class="w-12 h-12 rounded-2xl bg-coral text-meeple shadow-lg shadow-coral/30 flex items-center justify-center active:scale-95 transition border-2 border-card"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Log -->
+        <button data-tab="log" class="nav-tab flex flex-col items-center justify-center min-h-[48px] min-w-[48px] gap-0.5 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+          </svg>
+          <span class="text-[11px] font-semibold">Log</span>
+        </button>
+
+        <!-- Stats -->
+        <button data-tab="stats" class="nav-tab flex flex-col items-center justify-center min-h-[48px] min-w-[48px] gap-0.5 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
+          </svg>
+          <span class="text-[11px] font-semibold">Stats</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ==================== ACTION SHEET (Center "+" Button) ==================== -->
+    <div id="action-sheet" class="fixed inset-0 z-50 hidden">
+      <div class="absolute inset-0 bg-charcoal/60 backdrop-blur-[2px]" onclick="closeActionSheet()"></div>
+      <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-card rounded-t-3xl border-t border-borderwarm p-5 pb-8 animate-slide-up safe-bottom">
+        <div class="w-10 h-1 bg-borderwarm rounded-full mx-auto mb-4"></div>
+        <h3 class="text-sm font-bold uppercase tracking-wider text-muted mb-3">Quick Action</h3>
+        <div class="space-y-2.5">
+          <button
+            type="button"
+            onclick="closeActionSheet(); openLogModal();"
+            class="w-full bg-coral text-meeple p-4 rounded-2xl flex items-center gap-3.5 text-left active:scale-[0.98] transition min-h-[60px]"
+          >
+            <div class="w-10 h-10 rounded-xl bg-meeple/15 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-bold text-base leading-tight">Log a Play</div>
+              <div class="text-xs text-meeple/80 mt-0.5">Record scores, players, winner & rating</div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onclick="closeActionSheet(); switchTab('log');"
+            class="w-full bg-surface2 text-charcoal p-4 rounded-2xl flex items-center gap-3.5 text-left active:scale-[0.98] transition border border-borderwarm min-h-[60px]"
+          >
+            <div class="w-10 h-10 rounded-xl bg-charcoal text-meeple flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-bold text-base leading-tight">Open Game Night Log</div>
+              <div class="text-xs text-muted mt-0.5">Browse your full chronological play history</div>
+            </div>
+          </button>
+        </div>
+        <button
+          type="button"
+          onclick="closeActionSheet()"
+          class="w-full mt-3 py-3 text-sm font-semibold text-muted rounded-xl hover:bg-surface2/60 min-h-[44px]"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== LOG A PLAY MODAL (Keyboard-Friendly) ==================== -->
+    <div id="log-modal" class="fixed inset-0 z-50 hidden">
+      <div class="absolute inset-0 bg-charcoal/70 backdrop-blur-[2px]" onclick="closeLogModal()"></div>
+      <div class="absolute inset-x-0 bottom-0 top-6 mx-auto max-w-[480px] bg-cream rounded-t-3xl flex flex-col overflow-hidden animate-slide-up shadow-2xl">
+        <!-- Modal Header -->
+        <div class="bg-charcoal text-meeple px-5 py-4 flex items-center justify-between shrink-0">
+          <div>
+            <h2 class="text-base font-extrabold">Log a Play</h2>
+            <p class="text-[11px] text-meeple/70">Saved directly to your device</p>
+          </div>
+          <button
+            type="button"
+            onclick="closeLogModal()"
+            class="w-9 h-9 rounded-xl bg-charcoal-raised text-meeple flex items-center justify-center"
+            aria-label="Close modal"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Scrollable Form Body (Extra bottom padding so score box is never hidden by mobile keyboard) -->
+        <form id="log-form" class="flex-1 overflow-y-auto px-4 pt-4 pb-44 space-y-4">
+          <!-- Quick Picks -->
+          <div id="quick-picks-container">
+            <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1.5">Quick Picks</label>
+            <div id="quick-picks-list" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+          </div>
+
+          <!-- Game Selector -->
+          <div>
+            <label for="log-game-select" class="block text-xs font-bold uppercase tracking-wider text-muted mb-1.5">Game *</label>
+            <select
+              id="log-game-select"
+              required
+              class="w-full bg-card border border-borderwarm rounded-xl px-3.5 py-3 text-sm font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-coral"
+            ></select>
+          </div>
+
+          <!-- Date / Player Count / Duration -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label for="log-date" class="block text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Date</label>
+              <input
+                type="date"
+                id="log-date"
+                required
+                class="w-full bg-card border border-borderwarm rounded-xl px-2.5 py-2.5 text-xs font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-coral"
+              />
+            </div>
+            <div>
+              <label for="log-player-count" class="block text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Players</label>
+              <input
+                type="number"
+                id="log-player-count"
+                min="1"
+                max="20"
+                value="2"
+                required
+                class="w-full bg-card border border-borderwarm rounded-xl px-3 py-2.5 text-sm font-semibold text-charcoal tabular focus:outline-none focus:ring-2 focus:ring-coral"
+              />
+            </div>
+            <div>
+              <label for="log-duration" class="block text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Minutes</label>
+              <input
+                type="number"
+                id="log-duration"
+                min="1"
+                max="600"
+                value="45"
+                required
+                class="w-full bg-card border border-borderwarm rounded-xl px-3 py-2.5 text-sm font-semibold text-charcoal tabular focus:outline-none focus:ring-2 focus:ring-coral"
+              />
+            </div>
+          </div>
+
+          <!-- Players & Scores (Keyboard-safe spacing) -->
+          <div class="bg-card border border-borderwarm rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold uppercase tracking-wider text-muted">Players & Scores</label>
+              <button
+                type="button"
+                onclick="addScoreRow()"
+                class="text-xs font-bold text-coral px-2 py-1 rounded-lg hover:bg-surface2"
+              >
+                + Add Player
+              </button>
+            </div>
+            <div id="score-rows" class="space-y-2"></div>
+          </div>
+
+          <!-- Winner -->
+          <div>
+            <label for="log-winner" class="block text-xs font-bold uppercase tracking-wider text-muted mb-1.5">Winner</label>
+            <input
+              type="text"
+              id="log-winner"
+              placeholder="e.g., Me, Alex, Co-op Win"
+              class="w-full bg-card border border-borderwarm rounded-xl px-3.5 py-3 text-sm font-medium text-charcoal focus:outline-none focus:ring-2 focus:ring-coral"
+            />
+          </div>
+
+          <!-- Rating (1–5 Stars) -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1.5">Session Rating</label>
+            <div id="rating-stars" class="flex items-center gap-2"></div>
+            <input type="hidden" id="log-rating" value="4" />
+          </div>
+
+          <!-- Notes -->
+          <div>
+            <label for="log-notes" class="block text-xs font-bold uppercase tracking-wider text-muted mb-1.5">Notes & Highlights</label>
+            <textarea
+              id="log-notes"
+              rows="3"
+              placeholder="Memorable moments, house rules, close finish..."
+              class="w-full bg-card border border-borderwarm rounded-xl px-3.5 py-3 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-coral"
+            ></textarea>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            class="w-full bg-coral text-meeple font-bold text-base py-3.5 rounded-2xl shadow-md active:scale-[0.99] transition min-h-[52px]"
+          >
+            Save Play to Journal
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== ADD CUSTOM GAME MODAL ==================== -->
+    <div id="custom-game-modal" class="fixed inset-0 z-50 hidden">
+      <div class="absolute inset-0 bg-charcoal/70 backdrop-blur-[2px]" onclick="closeCustomGameModal()"></div>
+      <div class="absolute inset-x-4 top-1/2 -translate-y-1/2 mx-auto max-w-[420px] bg-card rounded-3xl border border-borderwarm p-5 shadow-2xl animate-fade max-h-[90vh] overflow-y-auto">
+        <h3 class="text-base font-extrabold text-charcoal mb-3">Add New Game</h3>
+        <form id="custom-game-form" class="space-y-3">
+          <div>
+            <label for="cg-title" class="block text-xs font-bold uppercase text-muted mb-1">Game Title *</label>
+            <input id="cg-title" type="text" required placeholder="e.g., Heat: Pedal to the Metal" class="w-full bg-cream border border-borderwarm rounded-xl px-3 py-2.5 text-sm font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-coral" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="cg-minp" class="block text-[11px] font-bold uppercase text-muted mb-1">Min P</label>
+              <input id="cg-minp" type="number" min="1" max="20" value="2" required class="w-full bg-cream border border-borderwarm rounded-xl px-2.5 py-2 text-sm tabular" />
+            </div>
+            <div>
+              <label for="cg-maxp" class="block text-[11px] font-bold uppercase text-muted mb-1">Max P</label>
+              <input id="cg-maxp" type="number" min="1" max="20" value="4" required class="w-full bg-cream border border-borderwarm rounded-xl px-2.5 py-2 text-sm tabular" />
+            </div>
+            <div>
+              <label for="cg-time" class="block text-[11px] font-bold uppercase text-muted mb-1">Time (m)</label>
+              <input id="cg-time" type="number" min="5" max="480" value="45" required class="w-full bg-cream border border-borderwarm rounded-xl px-2.5 py-2 text-sm tabular" />
+            </div>
+          </div>
+          <div>
+            <label for="cg-category" class="block text-xs font-bold uppercase text-muted mb-1">Category / Notes</label>
+            <input id="cg-category" type="text" placeholder="e.g., Engine Builder, Dice, Card Game" class="w-full bg-cream border border-borderwarm rounded-xl px-3 py-2 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-coral" />
+          </div>
+          <div>
+            <label for="cg-edition" class="block text-xs font-bold uppercase text-muted mb-1">Expansion / Edition (Optional)</label>
+            <input id="cg-edition" type="text" placeholder="e.g., Deluxe Edition, Nightfall exp." class="w-full bg-cream border border-borderwarm rounded-xl px-3 py-2 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-coral" />
+          </div>
+          <div>
+            <label for="cg-status" class="block text-xs font-bold uppercase text-muted mb-1">Shelf Status</label>
+            <select id="cg-status" class="w-full bg-cream border border-borderwarm rounded-xl px-3 py-2.5 text-sm font-semibold text-charcoal">
+              <option value="owned">Owned</option>
+              <option value="wishlist">Wishlist</option>
+              <option value="want">Want to Play</option>
+              <option value="none">Catalog Only</option>
+            </select>
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button type="button" onclick="closeCustomGameModal()" class="flex-1 py-2.5 rounded-xl bg-surface2 text-charcoal font-semibold text-sm">Cancel</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-coral text-meeple font-bold text-sm">Add Game</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    // Curated catalog including all 33 user-owned games pre-marked as "owned"
+    const STARTER_GAMES = [
+      // === User's 33 Owned Games ===
+      { id: 'finspan', title: 'Finspan', minPlayers: 1, maxPlayers: 5, playTime: 60, category: 'Engine Builder', status: 'owned' },
+      { id: 'wyrmspan', title: 'Wyrmspan', minPlayers: 1, maxPlayers: 5, playTime: 90, category: 'Engine Builder', status: 'owned' },
+      { id: 'wingspan-asia', title: 'Wingspan: Asia', minPlayers: 1, maxPlayers: 2, playTime: 60, category: 'Engine Builder / Expansion', status: 'owned' },
+      { id: 'wingspan-pocket', title: 'Wingspan Pocket', minPlayers: 1, maxPlayers: 2, playTime: 30, category: 'Travel / Card Game', status: 'owned' },
+      { id: '7-wonders-architects', title: '7 Wonders Architects', minPlayers: 2, maxPlayers: 7, playTime: 25, category: 'Family / Drafting', status: 'owned' },
+      { id: '7-wonders-dice', title: '7 Wonders Dice', minPlayers: 2, maxPlayers: 7, playTime: 25, category: 'Roll & Write / Dice', status: 'owned' },
+      { id: '5-minute-dungeon', title: '5-Minute Dungeon', minPlayers: 2, maxPlayers: 5, playTime: 10, category: 'Co-op / Real-Time', status: 'owned' },
+      { id: 'yellowstone', title: 'Yellowstone', minPlayers: 2, maxPlayers: 5, playTime: 45, category: 'Strategy / Nature', status: 'owned' },
+      { id: 'coffee-roaster', title: 'Coffee Roaster', minPlayers: 1, maxPlayers: 1, playTime: 30, category: 'Solo / Bag Builder', status: 'owned' },
+      { id: 'patchwork-express', title: 'Patchwork Express', minPlayers: 2, maxPlayers: 2, playTime: 15, category: '2P / Tile Placement', status: 'owned' },
+      { id: 'cat-lady-deluxe', title: 'Cat Lady (Deluxe Edition)', minPlayers: 2, maxPlayers: 4, playTime: 25, category: 'Card Drafting', edition: 'Deluxe Edition', status: 'owned' },
+      { id: 'dutch-blitz', title: 'Dutch Blitz', minPlayers: 2, maxPlayers: 4, playTime: 15, category: 'Speed / Card Game', status: 'owned' },
+      { id: 'spicy-farkle', title: 'Spicy Farkle', minPlayers: 2, maxPlayers: 6, playTime: 25, category: 'Push Your Luck / Dice', status: 'owned' },
+      { id: 'yahtzee', title: 'Yahtzee', minPlayers: 1, maxPlayers: 10, playTime: 30, category: 'Classic / Dice', status: 'owned' },
+      { id: 'catan-dice-game', title: 'Catan Dice Game', minPlayers: 1, maxPlayers: 4, playTime: 20, category: 'Roll & Write / Dice', status: 'owned' },
+      { id: 'canasta', title: 'Canasta', minPlayers: 2, maxPlayers: 6, playTime: 60, category: 'Classic / Card Game', status: 'owned' },
+      { id: 'magic-the-gathering', title: 'Magic: The Gathering', minPlayers: 2, maxPlayers: 4, playTime: 45, category: 'TCG / Deckbuilding', status: 'owned' },
+      { id: 'guillotine', title: 'Guillotine', minPlayers: 2, maxPlayers: 5, playTime: 30, category: 'Take That / Card Game', status: 'owned' },
+      { id: 'control', title: 'Control', minPlayers: 2, maxPlayers: 4, playTime: 20, category: 'Card Game / Tactics', status: 'owned' },
+      { id: 'rajas-of-the-ganges', title: 'Rajas of the Ganges', minPlayers: 2, maxPlayers: 4, playTime: 60, category: 'Euro / Dice Placement', status: 'owned' },
+      { id: 'parks', title: 'PARKS', minPlayers: 1, maxPlayers: 5, playTime: 50, category: 'Nature / Set Collection', edition: 'Includes Expansion notes', status: 'owned' },
+      { id: 'struggle-for-catan', title: 'The Struggle for Catan', minPlayers: 2, maxPlayers: 4, playTime: 30, category: 'Card Game', status: 'owned' },
+      { id: 'bohnanza', title: 'Bohnanza', minPlayers: 2, maxPlayers: 7, playTime: 45, category: 'Trading / Card Game', status: 'owned' },
+      { id: 'exploding-kittens', title: 'Exploding Kittens', minPlayers: 2, maxPlayers: 5, playTime: 15, category: 'Party / Push Your Luck', status: 'owned' },
+      { id: 'patchwork-doodle', title: 'Patchwork Doodle', minPlayers: 1, maxPlayers: 6, playTime: 20, category: 'Roll & Write', status: 'owned' },
+      { id: 'bananagrams', title: 'Bananagrams', minPlayers: 1, maxPlayers: 8, playTime: 15, category: 'Word Game / Speed', status: 'owned' },
+      { id: 'priorities', title: 'Priorities', minPlayers: 2, maxPlayers: 8, playTime: 30, category: 'Party / Ranking', status: 'owned' },
+      { id: 'hp-hogwarts-duel', title: 'Harry Potter: Hogwarts Battle – Defence Against the Dark Arts', minPlayers: 2, maxPlayers: 2, playTime: 45, category: '2P / Deckbuilding', edition: 'Hogwarts Duel', status: 'owned' },
+      { id: 'doomlings', title: 'Doomlings', minPlayers: 2, maxPlayers: 6, playTime: 30, category: 'Card Game / Tableau', edition: 'Expansions: Mythical, Dragons, Color, Meaning of Life', status: 'owned' },
+      { id: 'pandemic-contagion', title: 'Pandemic: Contagion', minPlayers: 2, maxPlayers: 5, playTime: 30, category: 'Strategy / Card Game', status: 'owned' },
+      { id: 'carcassonne', title: 'Carcassonne', minPlayers: 2, maxPlayers: 5, playTime: 40, category: 'Tile Placement', status: 'owned' },
+      { id: 'agricola-acbas-big-box', title: 'Agricola: All Creatures Big and Small', minPlayers: 2, maxPlayers: 2, playTime: 40, category: '2P / Worker Placement', edition: 'Big Box, 2-Player', status: 'owned' },
+      { id: 'jaipur', title: 'Jaipur', minPlayers: 2, maxPlayers: 2, playTime: 25, category: '2P / Set Collection', status: 'owned' },
+
+      // === Additional Classics in Discover ===
+      { id: 'catan', title: 'Catan', minPlayers: 3, maxPlayers: 4, playTime: 75, category: 'Strategy / Trading', status: 'none' },
+      { id: 'wingspan', title: 'Wingspan', minPlayers: 1, maxPlayers: 5, playTime: 60, category: 'Engine Builder', status: 'none' },
+      { id: 'azul', title: 'Azul', minPlayers: 2, maxPlayers: 4, playTime: 40, category: 'Abstract / Tile Drafting', status: 'none' },
+      { id: 'cascadia', title: 'Cascadia', minPlayers: 1, maxPlayers: 4, playTime: 40, category: 'Tile Placement / Nature', status: 'none' },
+      { id: 'ticket-to-ride', title: 'Ticket to Ride', minPlayers: 2, maxPlayers: 5, playTime: 60, category: 'Family / Route Building', status: 'none' },
+      { id: 'splendor', title: 'Splendor', minPlayers: 2, maxPlayers: 4, playTime: 30, category: 'Engine Builder', status: 'none' },
+      { id: 'codenames', title: 'Codenames', minPlayers: 2, maxPlayers: 8, playTime: 20, category: 'Party / Word Game', status: 'none' },
+      { id: 'scout', title: 'Scout', minPlayers: 2, maxPlayers: 5, playTime: 20, category: 'Card Game', status: 'none' },
+      { id: '7-wonders-duel', title: '7 Wonders Duel', minPlayers: 2, maxPlayers: 2, playTime: 30, category: '2P / Drafting', status: 'none' },
+    ];
+
+    // App State
+    let state = {
+      games: [],
+    // Load or initialize localStorage (safely merges new starter games without erasing user sessions)
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.games) && Array.isArray(parsed.sessions)) {
+            state = parsed;
+            const existingIds = new Set(state.games.map(g => g.id));
+            let added = false;
+            STARTER_GAMES.forEach(sg => {
+              if (!existingIds.has(sg.id)) {
+                state.games.push(JSON.parse(JSON.stringify(sg)));
+                added = true;
+              }
+            });
+            if (added) saveState();
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not read localStorage, initializing fresh state.');
+      }
+      state = {
+        games: JSON.parse(JSON.stringify(STARTER_GAMES)),
+        sessions: [],
+      };
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Storage full or blocked — export a JSON backup!');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      const inner = document.getElementById('toast-inner');
+      inner.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr + 'T12:00:00');
+      if (isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'owned') {
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cobalt text-meeple">Owned</span>`;
+      }
+      if (status === 'wishlist') {
+        // Explicit requirement: Ochre background (#D17E21) with Charcoal text (#17181A)
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-ochre text-charcoal">Wishlist</span>`;
+      }
+      if (status === 'want') {
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-ochre-deep text-meeple">Want to Play</span>`;
+      }
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-surface2 text-muted">Catalog</span>`;
+    }
+
+    function getGameById(id) {
+      return state.games.find(g => g.id === id);
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isCurrent = btn.dataset.tab === tab;
+        btn.classList.toggle('text-coral', isCurrent);
+        btn.classList.toggle('text-muted', !isCurrent);
+      });
+
+      const subtitle = document.getElementById('header-subtitle');
+      const labels = {
+        home: 'Tabletop Journal',
+        shelf: 'Shelf & Discover',
+        log: 'Game Night Log',
+        stats: 'Stats & Backup',
+      };
+      subtitle.textContent = labels[tab] || 'Tabletop Journal';
+
+      render();
+      document.getElementById('main-content').scrollTop = 0;
+    }
+
+    function render() {
+      const container = document.getElementById('main-content');
+      if (activeTab === 'home') container.innerHTML = renderHome();
+      else if (activeTab === 'shelf') container.innerHTML = renderShelf();
+      else if (activeTab === 'log') container.innerHTML = renderLog();
+      else if (activeTab === 'stats') container.innerHTML = renderStats();
+    }
+
+    // ==================== HOME VIEW ====================
+    function renderHome() {
+      const currentYear = new Date().getFullYear();
+      const yearSessions = state.sessions.filter(s => (s.date || '').startsWith(String(currentYear)));
+      const totalPlays = yearSessions.length;
+      const uniqueGames = new Set(yearSessions.map(s => s.gameId)).size;
+      const totalMinutes = yearSessions.reduce((acc, s) => acc + (Number(s.duration) || 0), 0);
+      const totalHours = (totalMinutes / 60).toFixed(totalMinutes % 60 === 0 ? 0 : 1);
+
+      // Favorite game calculation
+      const counts = {};
+      yearSessions.forEach(s => {
+        counts[s.gameId] = (counts[s.gameId] || 0) + 1;
+      });
+      let favGameTitle = '—';
+      let maxCount = 0;
+      Object.entries(counts).forEach(([gid, cnt]) => {
+        if (cnt > maxCount) {
+          maxCount = cnt;
+          const g = getGameById(gid);
+          favGameTitle = g ? g.title : 'Unknown';
+        }
+      });
+
+      const recent = [...state.sessions]
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0))
+        .slice(0, 5);
+
+      return `
+        <div class="space-y-4 animate-fade">
+          <!-- Charcoal Annual Recap Card with Ochre Accents -->
+          <section class="bg-charcoal text-meeple rounded-3xl p-5 shadow-md border border-charcoal-raised relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-ochre/15 pointer-events-none"></div>
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-widest text-ochre">${currentYear} Annual Recap</span>
+                <h2 class="text-xl font-extrabold mt-0.5 text-meeple">Your Year on the Table</h2>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-charcoal-raised border border-ochre/30 flex items-center justify-center text-ochre">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.454 7.454 0 00.981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 007.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 002.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 012.916.52 6.003 6.003 0 01-5.395 4.972m0 0a6.726 6.726 0 01-2.749 1.35m0 0a6.772 6.772 0 01-3.044 0"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 mb-3">
+              <div class="bg-charcoal-raised rounded-2xl p-3">
+                <div class="text-2xl font-extrabold tabular text-meeple">${totalPlays}</div>
+                <div class="text-[11px] font-medium text-meeple/70 mt-0.5">Plays</div>
+              </div>
+              <div class="bg-charcoal-raised rounded-2xl p-3">
+                <div class="text-2xl font-extrabold tabular text-ochre">${uniqueGames}</div>
+                <div class="text-[11px] font-medium text-meeple/70 mt-0.5">Unique</div>
+              </div>
+              <div class="bg-charcoal-raised rounded-2xl p-3">
+                <div class="text-2xl font-extrabold tabular text-meeple">${totalHours}</div>
+                <div class="text-[11px] font-medium text-meeple/70 mt-0.5">Hours</div>
+              </div>
+            </div>
+
+            <div class="bg-charcoal-raised/80 rounded-xl px-3.5 py-2.5 flex items-center justify-between border border-ochre/20">
+              <span class="text-xs text-meeple/75 font-medium">Favorite Game</span>
+              <span class="text-xs font-bold text-ochre truncate max-w-[60%]">${escapeHtml(favGameTitle)}</span>
+            </div>
+          </section>
+
+          <!-- Quick Actions -->
+          <div class="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onclick="openLogModal()"
+              class="bg-coral text-meeple font-bold text-sm py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition min-h-[52px]"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+              </svg>
+              Log a Play
+            </button>
+            <button
+              type="button"
+              onclick="switchTab('shelf')"
+              class="bg-card border border-borderwarm text-charcoal font-bold text-sm py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 active:scale-[0.98] transition min-h-[52px]"
+            >
+              <svg class="w-4 h-4 text-cobalt" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25"/>
+              </svg>
+              Browse Shelf
+            </button>
+          </div>
+
+          <!-- Recent Plays -->
+          <section>
+            <div class="flex items-center justify-between mb-2.5 px-0.5">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-muted">Recent Plays</h3>
+              ${state.sessions.length > 0 ? `<button onclick="switchTab('log')" class="text-xs font-bold text-coral">See all</button>` : ''}
+            </div>
+
+            ${recent.length === 0 ? `
+              <div class="bg-card border border-borderwarm border-dashed rounded-2xl p-6 text-center">
+                <p class="text-sm font-bold text-charcoal">No plays logged yet</p>
+                <p class="text-xs text-muted mt-1 mb-4">Tap “Log a Play” after your next game night to start your ${currentYear} journal.</p>
+                <button onclick="openLogModal()" class="bg-coral text-meeple text-xs font-bold px-4 py-2.5 rounded-xl">Record First Play</button>
+              </div>
+            ` : `
+              <div class="space-y-2.5">
+                ${recent.map(s => renderSessionCard(s)).join('')}
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderSessionCard(s) {
+      const game = getGameById(s.gameId);
+      const title = game ? game.title : (s.gameTitle || 'Unknown Game');
+      const stars = '★'.repeat(Number(s.rating) || 0) + '☆'.repeat(Math.max(0, 5 - (Number(s.rating) || 0)));
+      const scoreText = Array.isArray(s.scores) && s.scores.length > 0
+        ? s.scores.filter(p => p.name || p.score !== '').map(p => `${escapeHtml(p.name || 'Player')}: ${escapeHtml(p.score)}`).join(' · ')
+        : '';
+
+      return `
+        <article class="bg-card border border-borderwarm rounded-2xl p-3.5 shadow-sm">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="font-extrabold text-sm text-charcoal leading-tight">${escapeHtml(title)}</h4>
+              <div class="flex items-center gap-2 text-[11px] font-medium text-muted mt-1">
+                <span>${formatDate(s.date)}</span>
+                <span>•</span>
+                <span class="tabular">${escapeHtml(s.playerCount)}P</span>
+                <span>•</span>
+                <span class="tabular">${escapeHtml(s.duration)}m</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="confirmDeleteSession('${s.id}')"
+              class="text-muted hover:text-crimson p-1.5 -m-1 rounded-lg transition"
+              aria-label="Delete session"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-borderwarm/70">
+            <span class="text-xs font-semibold text-ochre tracking-tight">${stars}</span>
+            ${s.winner ? `<span class="text-[11px] font-bold bg-surface2 text-charcoal px-2 py-0.5 rounded-full">🏆 ${escapeHtml(s.winner)}</span>` : ''}
+          </div>
+
+          ${scoreText ? `<p class="text-[11px] text-muted mt-1.5 tabular font-medium">${scoreText}</p>` : ''}
+          ${s.notes ? `<p class="text-xs text-charcoal/85 mt-1.5 leading-relaxed bg-cream/70 rounded-xl px-2.5 py-1.5">${escapeHtml(s.notes)}</p>` : ''}
+        </article>
+      `;
+    }
+
+    // ==================== SHELF & DISCOVER VIEW ====================
+    function renderShelf() {
+      const counts = {
+        all: state.games.length,
+        owned: state.games.filter(g => g.status === 'owned').length,
+        wishlist: state.games.filter(g => g.status === 'wishlist').length,
+        want: state.games.filter(g => g.status === 'want').length,
+      };
+
+      let filtered = [...state.games];
+      if (shelfFilter !== 'all') {
+        filtered = filtered.filter(g => g.status === shelfFilter);
+      }
+      if (playerFilter === '2p') {
+        filtered = filtered.filter(g => g.minPlayers <= 2 && g.maxPlayers >= 2);
+      } else if (playerFilter === '3-4p') {
+        filtered = filtered.filter(g => g.minPlayers <= 4 && g.maxPlayers >= 3);
+      } else if (playerFilter === '5+p') {
+        filtered = filtered.filter(g => g.maxPlayers >= 5);
+      }
+      if (timeFilter === '30') {
+        filtered = filtered.filter(g => g.playTime <= 30);
+      } else if (timeFilter === '60') {
+        filtered = filtered.filter(g => g.playTime > 30 && g.playTime <= 60);
+      } else if (timeFilter === '90') {
+        filtered = filtered.filter(g => g.playTime >= 90);
+      }
+
+      const tabBtn = (id, label, activeClasses) => {
+        const isActive = shelfFilter === id;
+        return `
+          <button
+            type="button"
+            onclick="setShelfFilter('${id}')"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition min-h-[38px] border ${
+              isActive
+                ? activeClasses + ' border-transparent shadow-sm'
+                : 'bg-card text-charcoal border-borderwarm'
+            }"
+          >
+            ${label} <span class="opacity-75 tabular ml-0.5">${counts[id]}</span>
+          </button>
+        `;
+      };
+
+      const chipBtn = (type, val, label) => {
+        const isActive = (type === 'p' ? playerFilter : timeFilter) === val;
+        return `
+          <button
+            type="button"
+            onclick="toggleQuickChip('${type}', '${val}')"
+            class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition border min-h-[34px] ${
+              isActive
+                ? 'bg-coral text-meeple border-coral'
+                : 'bg-surface2 text-charcoal border-borderwarm'
+            }"
+          >
+            ${label}
+          </button>
+        `;
+      };
+
+      return `
+        <div class="space-y-4 animate-fade">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-charcoal">Shelf & Discover</h2>
+            <button
+              type="button"
+              onclick="openCustomGameModal()"
+              class="bg-coral text-meeple text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1 min-h-[38px] shadow-sm active:scale-95 transition"
+            >
+              + Add New Game
+            </button>
+          </div>
+
+          <!-- Status Filter Tabs (Wishlist uses Ochre #D17E21 with Charcoal #17181A text) -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            ${tabBtn('all', 'All', 'bg-charcoal text-meeple')}
+            ${tabBtn('owned', 'Owned', 'bg-cobalt text-meeple')}
+            ${tabBtn('wishlist', 'Wishlist', 'bg-ochre text-charcoal')}
+            ${tabBtn('want', 'Want to Play', 'bg-ochre-deep text-meeple')}
+          </div>
+
+          <!-- Game Night Quick Filter Chips -->
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-muted mb-1.5">Game Night Filters</div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              ${chipBtn('p', '2p', '2P')}
+              ${chipBtn('p', '3-4p', '3–4P')}
+              ${chipBtn('p', '5+p', '5+P')}
+              <span class="w-px bg-borderwarm my-1 mx-0.5 shrink-0"></span>
+              ${chipBtn('t', '30', '≤30m')}
+              ${chipBtn('t', '60', '60m')}
+              ${chipBtn('t', '90', '90m+')}
+            </div>
+          </div>
+
+          <!-- Game Cards -->
+          <div class="space-y-2.5">
+            ${filtered.length === 0 ? `
+              <div class="bg-card border border-borderwarm border-dashed rounded-2xl p-6 text-center">
+                <p class="text-sm font-bold text-charcoal">No matching games</p>
+                <p class="text-xs text-muted mt-1">Try clearing a filter chip or adding a custom game.</p>
+              </div>
+            ` : filtered.map(g => {
+              const plays = state.sessions.filter(s => s.gameId === g.id).length;
+              return `
+                <article class="bg-card border border-borderwarm rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h3 class="font-extrabold text-sm text-charcoal truncate">${escapeHtml(g.title)}</h3>
+                      ${getStatusBadge(g.status)}
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px] font-medium text-muted mt-1 tabular">
+                      <span>${g.minPlayers === g.maxPlayers ? `${g.minPlayers}P` : `${g.minPlayers}–${g.maxPlayers}P`}</span>
+                      <span>•</span>
+                      <span>${g.playTime}m</span>
+                      ${g.category ? `<span>•</span><span class="truncate">${escapeHtml(g.category)}</span>` : ''}
+                      ${plays > 0 ? `<span>•</span><span class="text-cobalt font-bold">${plays} play${plays === 1 ? '' : 's'}</span>` : ''}
+                    </div>
+                    ${g.edition ? `<div class="text-[11px] text-charcoal/70 mt-0.5 truncate">${escapeHtml(g.edition)}</div>` : ''}
+                  </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onclick="cycleGameStatus('${g.id}')"
+                      title="Toggle status"
+                      class="px-2.5 py-2 rounded-xl bg-surface2 hover:bg-borderwarm/70 text-charcoal text-[11px] font-bold min-h-[38px] transition"
+                    >
+                      Status
+                    </button>
+                    <button
+                      type="button"
+                      onclick="openLogModal('${g.id}')"
+                      title="Log a play"
+                      class="w-9 h-9 rounded-xl bg-coral text-meeple flex items-center justify-center shrink-0 active:scale-95 transition"
+                      aria-label="Log ${escapeHtml(g.title)}"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                      </svg>
+                    </button>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setShelfFilter(f) {
+      shelfFilter = f;
+      render();
+    }
+
+    function toggleQuickChip(type, val) {
+      if (type === 'p') {
+        playerFilter = playerFilter === val ? null : val;
+      } else {
+        timeFilter = timeFilter === val ? null : val;
+      }
+      render();
+    }
+
+    function cycleGameStatus(gameId) {
+      const order = ['none', 'owned', 'wishlist', 'want'];
+      const g = getGameById(gameId);
+      if (!g) return;
+      const next = order[(order.indexOf(g.status || 'none') + 1) % order.length];
+      g.status = next;
+      saveState();
+      render();
+      const label = next === 'owned' ? 'Owned' : next === 'wishlist' ? 'Wishlist' : next === 'want' ? 'Want to Play' : 'Catalog';
+      showToast(`${g.title} → ${label}`);
+    }
+
+    // ==================== GAME NIGHT LOG VIEW ====================
+    function renderLog() {
+      const sorted = [...state.sessions].sort(
+        (a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0)
+      );
+      return `
+        <div class="space-y-4 animate-fade">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-extrabold text-charcoal">Game Night Log</h2>
+              <p class="text-xs text-muted">${sorted.length} total session${sorted.length === 1 ? '' : 's'}</p>
+            </div>
+            <button
+              type="button"
+              onclick="openLogModal()"
+              class="bg-coral text-meeple text-xs font-bold px-3.5 py-2 rounded-xl min-h-[38px]"
+            >
+              + Log a Play
+            </button>
+          </div>
+
+          ${sorted.length === 0 ? `
+            <div class="bg-card border border-borderwarm border-dashed rounded-2xl p-8 text-center">
+              <p class="text-sm font-bold text-charcoal">Your log is empty</p>
+              <p class="text-xs text-muted mt-1 mb-4">Record your game nights, scores, winners, and memories here.</p>
+              <button onclick="openLogModal()" class="bg-coral text-meeple text-xs font-bold px-4 py-2.5 rounded-xl">Log First Session</button>
+            </div>
+          ` : `
+            <div class="space-y-2.5">
+              ${sorted.map(s => renderSessionCard(s)).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // ==================== STATS & BACKUP VIEW ====================
+    function renderStats() {
+      const totalPlays = state.sessions.length;
+      const uniqueTitles = new Set(state.sessions.map(s => s.gameId)).size;
+      const totalMinutes = state.sessions.reduce((acc, s) => acc + (Number(s.duration) || 0), 0);
+      const totalHours = (totalMinutes / 60).toFixed(totalMinutes % 60 === 0 ? 0 : 1);
+      const wins = state.sessions.filter(s => (s.winner || '').toLowerCase().trim() === 'me').length;
+
+      // Most-played games bar chart
+      const counts = {};
+      state.sessions.forEach(s => {
+        counts[s.gameId] = (counts[s.gameId] || 0) + 1;
+      });
+      const topGames = Object.entries(counts)
+        .map(([gid, count]) => ({ title: (getGameById(gid) || {}).title || 'Unknown', count }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 6);
+      const maxBar = topGames.length ? topGames[0].count : 1;
+
+      return `
+        <div class="space-y-4 animate-fade">
+          <h2 class="text-lg font-extrabold text-charcoal">Stats & Backup</h2>
+
+          <!-- Stat Grid -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-card border border-borderwarm rounded-2xl p-4">
+              <div class="text-2xl font-extrabold tabular text-charcoal">${totalPlays}</div>
+              <div class="text-xs font-semibold text-muted mt-0.5">Total Plays</div>
+            </div>
+            <div class="bg-card border border-borderwarm rounded-2xl p-4">
+              <div class="text-2xl font-extrabold tabular text-cobalt">${uniqueTitles}</div>
+              <div class="text-xs font-semibold text-muted mt-0.5">Unique Titles</div>
+            </div>
+            <div class="bg-card border border-borderwarm rounded-2xl p-4">
+              <div class="text-2xl font-extrabold tabular text-charcoal">${totalHours}h</div>
+              <div class="text-xs font-semibold text-muted mt-0.5">Total Time</div>
+            </div>
+            <div class="bg-card border border-borderwarm rounded-2xl p-4">
+              <div class="text-2xl font-extrabold tabular text-ochre">${wins}</div>
+              <div class="text-xs font-semibold text-muted mt-0.5">Wins (“Me”)</div>
+            </div>
+          </div>
+
+          <!-- Most Played Bar Chart -->
+          <section class="bg-card border border-borderwarm rounded-2xl p-4">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-muted mb-3">Most Played Games</h3>
+            ${topGames.length === 0 ? `
+              <p class="text-xs text-muted">Log a few plays to see your top games chart.</p>
+            ` : `
+              <div class="space-y-2.5">
+                ${topGames.map(g => `
+                  <div>
+                    <div class="flex items-center justify-between text-xs font-bold mb-1">
+                      <span class="text-charcoal truncate pr-2">${escapeHtml(g.title)}</span>
+                      <span class="text-muted tabular">${g.count}</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-surface2 rounded-full overflow-hidden">
+                      <div class="h-full bg-coral rounded-full" style="width: ${Math.max(8, (g.count / maxBar) * 100)}%"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </section>
+
+          <!-- Local Storage Notice -->
+          <section class="bg-surface2 border border-borderwarm rounded-2xl p-3.5 text-xs text-charcoal/85 leading-relaxed">
+            <strong class="text-charcoal">Local-First Storage:</strong> All of your logged sessions and shelf statuses are stored locally inside this browser (<code class="font-mono text-[11px] bg-card px-1 py-0.5 rounded">bodeu_journal_v1</code>). Export a JSON backup anytime to keep your journal safe.
+          </section>
+
+          <!-- Backup & Restore -->
+          <section class="bg-card border border-borderwarm rounded-2xl p-4 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-muted">Backup & Restore (JSON)</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onclick="exportBackupFile()"
+                class="bg-charcoal text-meeple text-xs font-bold py-3 px-3 rounded-xl min-h-[44px]"
+              >
+                Download .json
+              </button>
+              <button
+                type="button"
+                onclick="copyBackupJson()"
+                class="bg-cobalt text-meeple text-xs font-bold py-3 px-3 rounded-xl min-h-[44px]"
+              >
+                Copy JSON
+              </button>
+            </div>
+
+            <div class="pt-2 border-t border-borderwarm/70 space-y-2">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-muted">Restore from File</label>
+              <input
+                type="file"
+                accept=".json,application/json"
+                onchange="importBackupFile(event)"
+                class="block w-full text-xs text-muted file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-surface2 file:text-charcoal"
+              />
+            </div>
+
+            <div class="pt-2 border-t border-borderwarm/70 space-y-2">
+              <label for="paste-json" class="block text-[11px] font-bold uppercase tracking-wider text-muted">Or Paste JSON Backup</label>
+              <textarea
+                id="paste-json"
+                rows="3"
+                placeholder='{"games": [...], "sessions": [...]}'
+                class="w-full bg-cream border border-borderwarm rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-coral"
+              ></textarea>
+              <button
+                type="button"
+                onclick="restoreFromPastedJson()"
+                class="w-full bg-ochre text-charcoal text-xs font-bold py-2.5 rounded-xl min-h-[42px]"
+              >
+                Restore Pasted Backup
+              </button>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function exportBackupFile() {
+      const payload = JSON.stringify(state, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bodeu-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup downloaded!');
+    }
+
+    function copyBackupJson() {
+      const payload = JSON.stringify(state);
+      const ta = document.createElement('textarea');
+      ta.value = payload;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Backup JSON copied to clipboard!');
+      } catch (e) {
+        showToast('Could not copy — use Download .json instead');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function applyImportedData(parsed) {
+      if (!parsed || !Array.isArray(parsed.games) || !Array.isArray(parsed.sessions)) {
+        showToast('Invalid backup format.');
+        return;
+      }
+      state = {
+        games: parsed.games,
+        sessions: parsed.sessions,
+      };
+      saveState();
+      render();
+      showToast(`Restored ${state.sessions.length} plays & ${state.games.length} games!`);
+    }
+
+    function importBackupFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          applyImportedData(JSON.parse(e.target.result));
+        } catch (err) {
+          showToast('Could not parse JSON file.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function restoreFromPastedJson() {
+      const ta = document.getElementById('paste-json');
+      if (!ta || !ta.value.trim()) {
+        showToast('Paste a JSON backup first.');
+        return;
+      }
+      try {
+        applyImportedData(JSON.parse(ta.value.trim()));
+        ta.value = '';
+      } catch (e) {
+        showToast('Invalid JSON pasted.');
+      }
+    }
+
+    // ==================== ACTION SHEET & MODALS ====================
+    function openActionSheet() {
+      document.getElementById('action-sheet').classList.remove('hidden');
+    }
+    function closeActionSheet() {
+      document.getElementById('action-sheet').classList.add('hidden');
+    }
+
+    function openLogModal(preselectGameId) {
+      const modal = document.getElementById('log-modal');
+      modal.classList.remove('hidden');
+
+      // Populate select
+      const sel = document.getElementById('log-game-select');
+      const sortedGames = [...state.games].sort((a, b) => a.title.localeCompare(b.title));
+      sel.innerHTML = sortedGames.map(g => `<option value="${g.id}">${escapeHtml(g.title)}</option>`).join('');
+
+      if (preselectGameId && getGameById(preselectGameId)) {
+        sel.value = preselectGameId;
+      }
+
+      // Quick Picks: Owned & recently played games
+      const recentIds = [...new Set(state.sessions.map(s => s.gameId))];
+      const ownedIds = state.games.filter(g => g.status === 'owned').map(g => g.id);
+      const quickIds = [...new Set([...recentIds, ...ownedIds])].slice(0, 6);
+      const qpList = document.getElementById('quick-picks-list');
+      const qpContainer = document.getElementById('quick-picks-container');
+
+      if (quickIds.length === 0) {
+        qpContainer.classList.add('hidden');
+      } else {
+        qpContainer.classList.remove('hidden');
+        qpList.innerHTML = quickIds.map(id => {
+          const g = getGameById(id);
+          if (!g) return '';
+          return `
+            <button
+              type="button"
+              onclick="document.getElementById('log-game-select').value='${g.id}'"
+              class="px-3 py-1.5 rounded-full bg-surface2 border border-borderwarm text-xs font-bold text-charcoal whitespace-nowrap hover:bg-cobalt hover:text-meeple transition min-h-[34px]"
+            >
+              ${escapeHtml(g.title)}
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Set today's date
+      document.getElementById('log-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('log-winner').value = '';
+      document.getElementById('log-notes').value = '';
+
+      // Initialize score rows
+      const rows = document.getElementById('score-rows');
+      rows.innerHTML = '';
+      addScoreRow('Me', '');
+      addScoreRow('', '');
+
+      renderRatingStars(4);
+    }
+
+    function closeLogModal() {
+      document.getElementById('log-modal').classList.add('hidden');
+    }
+
+    function addScoreRow(name = '', score = '') {
+      const rows = document.getElementById('score-rows');
+      const div = document.createElement('div');
+      div.className = 'flex items-center gap-2 score-row';
+      div.innerHTML = `
+        <input type="text" placeholder="Player name" value="${escapeHtml(name)}" class="score-name flex-1 min-w-0 bg-cream border border-borderwarm rounded-xl px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-coral" />
+        <input type="number" placeholder="Score" value="${escapeHtml(score)}" class="score-val w-24 bg-cream border border-borderwarm rounded-xl px-3 py-2.5 text-sm font-bold text-charcoal tabular focus:outline-none focus:ring-2 focus:ring-coral" />
+        <button type="button" onclick="this.parentElement.remove()" class="text-muted hover:text-crimson px-1.5 py-2" aria-label="Remove row">✕</button>
+      `;
+      rows.appendChild(div);
+    }
+
+    function renderRatingStars(val) {
+      document.getElementById('log-rating').value = String(val);
+      const wrap = document.getElementById('rating-stars');
+      wrap.innerHTML = [1, 2, 3, 4, 5].map(n => `
+        <button
+          type="button"
+          onclick="renderRatingStars(${n})"
+          class="w-10 h-10 rounded-xl flex items-center justify-center text-xl transition ${
+            n <= val ? 'bg-ochre text-charcoal' : 'bg-surface2 text-muted'
+          }"
+          aria-label="Rate ${n} stars"
+        >
+          ★
+        </button>
+      `).join('');
+    }
+
+    function openCustomGameModal() {
+      document.getElementById('custom-game-modal').classList.remove('hidden');
+    }
+    function closeCustomGameModal() {
+      document.getElementById('custom-game-modal').classList.add('hidden');
+    }
+
+    function confirmDeleteSession(id) {
+      pendingConfirmCallback = () => {
+        state.sessions = state.sessions.filter(s => s.id !== id);
+        saveState();
+        render();
+        showToast('Session deleted.');
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('center-log-btn').addEventListener('click', openActionSheet);
+    document.getElementById('header-quick-log').addEventListener('click', openActionSheet);
+
+    document.getElementById('confirm-action-btn').addEventListener('click', () => {
+      if (typeof pendingConfirmCallback === 'function') {
+        pendingConfirmCallback();
+      }
+      closeConfirmModal();
+    });
+
+    document.getElementById('log-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const gameId = document.getElementById('log-game-select').value;
+      const game = getGameById(gameId);
+      const date = document.getElementById('log-date').value;
+      const playerCount = Number(document.getElementById('log-player-count').value) || 2;
+      const duration = Number(document.getElementById('log-duration').value) || 45;
+      const winner = document.getElementById('log-winner').value.trim();
+      const notes = document.getElementById('log-notes').value.trim();
+      const rating = Number(document.getElementById('log-rating').value) || 4;
+
+      const scores = [...document.querySelectorAll('.score-row')]
+        .map(row => ({
+          name: row.querySelector('.score-name').value.trim(),
+          score: row.querySelector('.score-val').value.trim(),
+        }))
+        .filter(item => item.name || item.score !== '');
+
+      const newSession = {
+        id: 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        gameId,
+        gameTitle: game ? game.title : 'Unknown Game',
+        date,
+        playerCount,
+        duration,
+        scores,
+        winner,
+        notes,
+        rating,
+        createdAt: Date.now(),
+      };
+
+      state.sessions.push(newSession);
+      saveState();
+      closeLogModal();
+      render();
+      showToast(`Logged ${newSession.gameTitle}!`);
+    });
+
+    document.getElementById('custom-game-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('cg-title').value.trim();
+      const minPlayers = Number(document.getElementById('cg-minp').value) || 2;
+      const maxPlayers = Math.max(minPlayers, Number(document.getElementById('cg-maxp').value) || 4);
+      const playTime = Number(document.getElementById('cg-time').value) || 45;
+      const category = document.getElementById('cg-category').value.trim();
+      const edition = document.getElementById('cg-edition').value.trim();
+      const status = document.getElementById('cg-status').value || 'owned';
+      if (!title) return;
+
+      state.games.push({
+        id: 'custom_' + Date.now(),
+        title,
+        minPlayers,
+        maxPlayers,
+        playTime,
+        category,
+        edition,
+        status,
+      });
+      saveState();
+      closeCustomGameModal();
+      document.getElementById('custom-game-form').reset();
+      render();
+      showToast(`Added ${title} to Shelf!`);
+    });
+
+    // Boot App
+    loadState();
+    switchTab('home');
+  </script>
+</body>
+</html>
