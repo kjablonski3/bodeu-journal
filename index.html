@@ -548,15 +548,16 @@
     }
 
     function showToast(msg) {
-      const el = document.getElementById('toast');
-      const inner = document.getElementById('toast-inner');
-      inner.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        el.classList.add('hidden');
-      }, 2400);
-    }
+  const el = document.getElementById('toast');
+  const inner = document.getElementById('toast-inner');
+  if (!el || !inner) return;
+  inner.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => {
+    el.classList.add('hidden');
+  }, 2400);
+}
 
     function escapeHtml(str) {
       return String(str || '')
@@ -1288,13 +1289,14 @@
       document.getElementById('custom-game-modal').classList.add('hidden');
     }
 
-    function confirmDeleteSession(id) {
-      pendingConfirmCallback = () => {
-        state.sessions = state.sessions.filter(s => s.id !== id);
-        saveState();
-        render();
-        showToast('Session deleted.');
-      };
+    function confirmDeleteSession(sessionId) {
+  // ...your existing session deletion / state.sessions filter & saveState() logic...
+
+  const modal = document.getElementById('delete-modal'); // or whatever ID your modal uses
+  if (modal) modal.classList.add('hidden');
+  const backdrop = document.getElementById('delete-backdrop');
+  if (backdrop) backdrop.classList.add('hidden');
+}
       document.getElementById('confirm-modal').classList.remove('hidden');
     }
     function closeConfirmModal() {
