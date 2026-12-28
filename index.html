@@ -756,6 +756,20 @@
                 <span class="tabular">${escapeHtml(s.duration)}m</span>
               </div>
             </div>
+            <div class="flex items-center gap-1">
+            <button
+              type="button"
+              onclick="openEditSessionModal('${s.id}')"
+              class="text-xs font-bold text-cobalt px-2 py-1 rounded-lg hover:bg-surface2 transition"
+            >
+              Edit
+            </button>
+            <button
+              type="button"
+              onclick="confirmDeleteSession('${s.id}')"
+              class="text-muted hover:text-crimson p-1.5 -m-1 rounded-lg transition"
+              aria-label="Delete session"
+            >
             <button
               type="button"
               onclick="confirmDeleteSession('${s.id}')"
@@ -1195,7 +1209,41 @@
     function closeActionSheet() {
       document.getElementById('action-sheet').classList.add('hidden');
     }
+let editingSessionId = null;
 
+    function openEditSessionModal(sessionId) {
+      const session = (state.sessions || []).find(s => s.id === sessionId);
+      if (!session) return;
+
+      editingSessionId = session.id;
+      openLogModal();
+
+      const titleEl = document.querySelector('#log-modal h2');
+      if (titleEl) titleEl.textContent = 'Edit Play';
+
+      const submitBtn = document.querySelector('#log-form button[type="submit"]');
+      if (submitBtn) submitBtn.textContent = 'Update Play';
+
+      document.getElementById('log-game-select').value = session.gameId || '';
+      document.getElementById('log-date').value = session.date || '';
+      document.getElementById('log-player-count').value = session.playerCount || 2;
+      document.getElementById('log-duration').value = session.duration || 45;
+      document.getElementById('log-winner').value = session.winner || '';
+      document.getElementById('log-notes').value = session.notes || '';
+      document.getElementById('log-rating').value = session.rating || 4;
+      if (typeof renderRatingStars === 'function') renderRatingStars(Number(session.rating || 4));
+
+      const rowsContainer = document.getElementById('score-rows');
+      if (rowsContainer && typeof addScoreRow === 'function') {
+        rowsContainer.innerHTML = '';
+        const scores = Array.isArray(session.scores) ? session.scores : [];
+        if (scores.length) {
+          scores.forEach(sc => addScoreRow(sc.name || '', sc.score ?? ''));
+        } else {
+          addScoreRow();
+        }
+      }
+    }
     function openLogModal(preselectGameId) {
       const modal = document.getElementById('log-modal');
       modal.classList.remove('hidden');
@@ -1251,6 +1299,11 @@
 
     function closeLogModal() {
       document.getElementById('log-modal').classList.add('hidden');
+      editingSessionId = null;
+      const titleEl = document.querySelector('#log-modal h2');
+      if (titleEl) titleEl.textContent = 'Log a Play';
+      const submitBtn = document.querySelector('#log-form button[type="submit"]');
+      if (submitBtn) submitBtn.textContent = 'Save Play to Journal';
     }
 
     function addScoreRow(name = '', score = '') {
@@ -1362,11 +1415,20 @@
         createdAt: Date.now(),
       };
 
-      state.sessions.push(newSession);
+      if (editingSessionId) {
+        const idx = state.sessions.findIndex(s => s.id === editingSessionId);
+        if (idx !== -1) {
+          state.sessions[idx] = { ...newSession, id: editingSessionId, createdAt: state.sessions[idx].createdAt || newSession.createdAt };
+        }
+        editingSessionId = null;
+        showToast(`Updated ${newSession.gameTitle}!`);
+      } else {
+        state.sessions.push(newSession);
+        showToast(`Logged ${newSession.gameTitle}!`);
+      }
       saveState();
       closeLogModal();
       render();
-      showToast(`Logged ${newSession.gameTitle}!`);
     });
 
     document.getElementById('custom-game-form').addEventListener('submit', (e) => {
